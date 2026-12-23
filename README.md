@@ -226,6 +226,9 @@ docs/                     step-by-step detail and troubleshooting
 
 Thanks to all of the above. Mistakes in this write-up are ours.
 
+Built with help from Claude (Anthropic's AI assistant). The hands-on flashing, testing on real
+hardware, and the decisions along the way were done by the device owner.
+
 ## License
 
 MIT (see `LICENSE`). The firmware, Magisk, and any vendor files are not covered by this
