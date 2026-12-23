@@ -11,3 +11,6 @@
 /out/
 __pycache__/
 *.pyc
+
+# Keep the bundled Dareal OS launcher apk (the one intended binary)
+!launcher/dareal-os.apk

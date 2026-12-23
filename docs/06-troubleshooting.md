@@ -33,6 +33,13 @@ that you rarely need it.
 Root over adb is off (`root_access` not "Apps and ADB"), and that toggle is hidden in this
 build. Use the module, whose `service.sh` sets `root_access=3` as root at boot.
 
+**The projector keeps asking to update, and an update broke things.**
+After restoring stock or rooting, the firmware prompts for a system (OTA) update. Taking it can
+throw you out of Developer options and may undo root. Tap **ignore / decline** every time. If
+you already took an update and lost Developer options or root, you can reflash (stock to recover,
+or the rooted image to get root back). Keeping the projector off Wi-Fi when you are not using it
+avoids the prompt entirely.
+
 **I need to start over / recover.**
 FEL is in mask ROM and cannot be erased, so you can always reflash your stock `update.img` with
 PhoenixSuit, or use the USB-stick update path (FAT32 stick, `update/` folder with `update.img`

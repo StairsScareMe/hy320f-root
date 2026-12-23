@@ -12,6 +12,12 @@ This repo shares the **method and the tooling**, not the firmware image. See
 > **one-time factory wipe** of your apps and settings on the next boot. Nobody here is
 > responsible for your device. If you are not comfortable recovering a device over USB, stop now.
 
+> **Do not install system updates.** After you restore stock or root, the firmware keeps
+> prompting to update. Taking that update can throw you out of Developer options and may undo
+> root. Tap **ignore / decline** every time. In our testing the first update we accepted kicked
+> us out of Developer mode; declining it after that was fine. Keep the projector off the update
+> prompt (and consider keeping it off Wi-Fi when you are not using it).
+
 ---
 
 ## Is this for your device?
@@ -213,9 +219,18 @@ module/
   service.sh              launches your home app on boot + enables adb root
   post-fs-data.sh         (kept minimal)
 docs/                     step-by-step detail and troubleshooting
+launcher/                 bonus: the Dareal OS custom home-screen launcher (apk + notes)
 ```
 
 ---
+
+## Bonus: Dareal OS launcher
+
+If you want a home screen that makes the root worthwhile, [`launcher/`](launcher) has **Dareal
+OS**, a custom launcher built for this projector: a black cat with your apps orbiting it, a
+built-in app show/hide manager, holiday hats, and meows. It is the superior projector OS, and we
+will not be taking questions. Install the apk, point the boot module at it, and it comes up on
+every boot. See [`launcher/README.md`](launcher/README.md).
 
 ## Credits and references
 

@@ -36,3 +36,9 @@ not point at `ANDROID!` / `AVB0`, which protects you from wrong-model numbers.
 
 If anything goes wrong, a non-booting unit drops back to FEL on its own. Reflash your **stock**
 `update.img` the same way to recover, or use the USB-stick update path.
+
+## After flashing: refuse OTA updates
+
+Once it is back up (stock or rooted), the firmware keeps prompting for a system update. **Tap
+ignore / decline every time.** An accepted update can throw you out of Developer options and may
+undo root. Keeping the projector off Wi-Fi when you are not using it avoids the prompt.
