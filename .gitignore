@@ -1,0 +1,13 @@
+# Firmware and large/binary artifacts are never committed or redistributed.
+*.img
+*.fex
+*.apk
+*.zip
+*.bin
+*.so
+
+# Local scratch
+/work/
+/out/
+__pycache__/
+*.pyc

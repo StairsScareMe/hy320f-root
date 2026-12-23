@@ -1,0 +1,6 @@
+id=dareallaunch
+name=Dareal OS Boot Launcher
+version=v1
+versionCode=1
+author=Gavin
+description=Launches Dareal OS as the home screen on every boot, and enables ADB root.
