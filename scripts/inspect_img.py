@@ -55,38 +55,40 @@ def main():
     android = set(scan(f, b"ANDROID!"))   # boot / init_boot / recovery / vendor_boot
     avb = set(scan(f, b"AVB0"))           # vbmeta*
 
-    def entry_offset(name_sub, magicset):
-        off = 1024
-        while off + 1024 <= len(head):
-            nm = head[off + 8: off + 8 + 64].split(b"\x00")[0]
-            if nm and all(32 <= c < 127 for c in nm):
-                if name_sub in nm.decode("ascii", "replace").upper():
-                    words = [struct.unpack_from("<I", head, off + k)[0] for k in range(0, 256, 4)]
-                    for w in words:
-                        if w in magicset:
-                            return w
-            off += 1024
+    # Collect every printable file-table entry as (NAME, [256 u32 words]).
+    entries = []
+    off = 1024
+    while off + 1024 <= len(head):
+        nm = head[off + 8: off + 8 + 64].split(b"\x00")[0]
+        if nm and all(32 <= c < 127 for c in nm):
+            words = [struct.unpack_from("<I", head, off + k)[0] for k in range(0, 1024, 4)]
+            entries.append((nm.decode("ascii", "replace").upper(), words))
+        off += 1024
+
+    def find(pred):
+        for name, words in entries:
+            if pred(name):
+                return words
         return None
 
-    def vfile_offset(name_sub):
-        off = 1024
-        while off + 1024 <= len(head):
-            nm = head[off + 8: off + 8 + 64].split(b"\x00")[0]
-            if nm and all(32 <= c < 127 for c in nm):
-                if name_sub in nm.decode("ascii", "replace").upper():
-                    words = [struct.unpack_from("<I", head, off + k)[0] for k in range(0, 256, 4)]
-                    cand = sorted(w for w in words if 0x1000 < w <= size)
-                    if cand:
-                        return cand[-1]
-            off += 1024
-        return None
+    w_ib  = find(lambda n: "INIT_BOOT_FEX" in n and "VINIT_BOOT_FEX" not in n)
+    w_vb  = find(lambda n: "VBMETA_FEX" in n and "VVBMETA" not in n and "SYSTEM" not in n and "VENDOR" not in n)
+    w_ibv = find(lambda n: "VINIT_BOOT_FEX" in n)
+    w_vbv = find(lambda n: "VVBMETA_FEX" in n and "SYSTEM" not in n and "VENDOR" not in n)
+    if not all((w_ib, w_vb, w_ibv, w_vbv)):
+        sys.exit("Could not find the init_boot / vbmeta table entries.")
 
-    ib = entry_offset("INIT_BOOT_FEX", android)
-    vb = entry_offset("VBMETA_FEX", avb)
-    ib_v = vfile_offset("VINIT_BOOT_FEX")
-    vb_v = vfile_offset("VVBMETA_FEX")
-    if None in (ib, vb, ib_v, vb_v):
-        sys.exit("Could not locate all partitions. Found: ib=%s vb=%s ib_v=%s vb_v=%s" % (ib, vb, ib_v, vb_v))
+    # The payload offset lives at a fixed word index in every entry. Learn that index from the
+    # init_boot entry (the word that equals a real ANDROID! offset), then read it in every entry.
+    field = next((k for k, w in enumerate(w_ib) if w in android), None)
+    if field is None:
+        sys.exit("Could not determine the offset-field position from the init_boot entry.")
+
+    ib, vb, ib_v, vb_v = w_ib[field], w_vb[field], w_ibv[field], w_vbv[field]
+    if vb not in avb:
+        sys.exit("Parse error: vbmeta offset 0x%x does not point at AVB0." % vb)
+    if not (ib_v > ib and vb_v > vb):
+        sys.exit("Parse error: V-file offsets are not past their payloads (ib=0x%x ibv=0x%x vb=0x%x vbv=0x%x)." % (ib, ib_v, vb, vb_v))
 
     ib_len = ib_v - ib          # payload runs up to its V-file
     vb_len = vb_v - vb
